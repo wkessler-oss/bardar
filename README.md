@@ -1,2 +1,2 @@
 # bardar
-changing the bar scene. live crowd and vibe tracking for bars near you. find the right spot, skip the dead ones.
+changing the bar scene. live crowd tracking for bars near you. find the right spot, skip the dead ones.
