@@ -1,10 +1,11 @@
-// bardar landing, subtle scroll reveals + meter fill on view
+// bardar landing: rotating headline, mobile nav, notify form, scroll reveals.
 (() => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Rotating headline word (animated-hero style), CSS-transition driven so it
-  // works with no external library. Outgoing word slides up and out; incoming
-  // is reset below (without transition) then springs up into place.
+  /* ---- rotating headline word --------------------------------------------
+     CSS-transition driven so it needs no library. The outgoing word slides up
+     and out; the incoming one is reset below the line (without a transition)
+     then springs up into place. */
   const rotator = document.querySelector('.rotator');
   if (rotator && !reduce) {
     const words = [...rotator.querySelectorAll('.rotator__word')];
@@ -24,12 +25,37 @@
         incoming.classList.remove('no-transition');
         void incoming.offsetWidth;
         incoming.classList.add('is-active');             // spring up into view
-      }, 2200);
+      }, 2400);
     }
   }
 
-  // Brand (logo + name) always scrolls to the very top of the page
-  const brand = document.querySelector('.brand');
+  /* ---- mobile nav --------------------------------------------------------- */
+  const nav = document.querySelector('.nav');
+  const toggle = document.querySelector('.nav__toggle');
+  if (nav && toggle) {
+    const setOpen = (open) => {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.querySelector('i')?.setAttribute('class', open ? 'ph ph-x' : 'ph ph-list');
+    };
+
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+
+    // close after choosing a destination, and on Escape
+    nav.querySelectorAll('.nav__links a').forEach((a) =>
+      a.addEventListener('click', () => setOpen(false))
+    );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  /* ---- brand always scrolls to the very top ------------------------------- */
+  const brand = document.querySelector('.nav .brand');
   if (brand) {
     brand.addEventListener('click', (e) => {
       e.preventDefault();
@@ -37,64 +63,81 @@
     });
   }
 
-  // Email notify form: capture the address and confirm (no backend yet)
-  const notifyForm = document.querySelector('.cta__notify');
-  if (notifyForm) {
-    notifyForm.addEventListener('submit', (e) => {
+  /* ---- notify form -------------------------------------------------------
+     No backend yet, so this validates inline and confirms. Error text sits
+     below the input; the success message replaces the form. */
+  const form = document.querySelector('.cta__notify');
+  if (form) {
+    const input = form.querySelector('.cta__input');
+    const error = document.getElementById('notify-error');
+    const help = document.getElementById('notify-help');
+    const done = document.getElementById('notify-msg');
+
+    const clearError = () => {
+      error.hidden = true;
+      help.hidden = false;
+      input.removeAttribute('aria-invalid');
+    };
+
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = notifyForm.querySelector('.cta__input');
-      const ok = input && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+
       if (!ok) {
-        input?.focus();
-        input?.setCustomValidity?.('Please enter a valid email');
-        input?.reportValidity?.();
+        error.hidden = false;
+        help.hidden = true;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
         return;
       }
-      const msg = document.getElementById('notify-msg');
-      if (msg) {
-        msg.textContent = "You're on the list. We'll email you the moment bardar launches.";
-        msg.hidden = false;
-      }
-      notifyForm.hidden = true;
+
+      clearError();
+      done.textContent = "You're on the list. We'll email you the moment bardar launches.";
+      done.hidden = false;
+      form.hidden = true;
     });
-    // clear the custom error as the user edits
-    notifyForm.querySelector('.cta__input')?.addEventListener('input', (e) => {
-      e.target.setCustomValidity('');
-    });
+
+    input.addEventListener('input', clearError);
   }
 
-  // Reveal sections as they scroll into view
-  const revealables = document.querySelectorAll(
-    '.section, .strip, .cta, .step, .card'
-  );
-  revealables.forEach((el) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(18px)';
-    el.style.transition = 'opacity .6s ease, transform .6s ease';
+  /* ---- scroll reveals ----------------------------------------------------
+     Reveals the contents of each section rather than the whole block, so the
+     page reads as things arriving in sequence instead of slabs fading in. */
+  const groups = [
+    ['.strip__line', '.strip__facts'],
+    ['.how__head', '.how__steps li'],
+    ['#features .section__head', '.bento .cell'],
+    ['#faq .section__head', '.faq__item'],
+    ['.cta__inner > *'],
+  ];
+
+  const targets = [];
+  groups.forEach((selectors) => {
+    const els = selectors.flatMap((s) => [...document.querySelectorAll(s)]);
+    els.forEach((el, i) => {
+      el.classList.add('reveal');
+      // 60ms between siblings: enough to read as a cascade, short enough
+      // that the last item never feels like it is waiting its turn.
+      el.style.setProperty('--d', `${Math.min(i * 60, 240)}ms`);
+      targets.push(el);
+    });
   });
 
   if (reduce || !('IntersectionObserver' in window)) {
-    revealables.forEach((el) => {
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-    });
+    targets.forEach((el) => el.classList.add('is-in'));
     return;
   }
 
   const io = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry, i) => {
+      entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const el = entry.target;
-        setTimeout(() => {
-          el.style.opacity = '1';
-          el.style.transform = 'none';
-        }, Math.min(i * 60, 180));
-        io.unobserve(el);
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
   );
 
-  revealables.forEach((el) => io.observe(el));
+  targets.forEach((el) => io.observe(el));
 })();
