@@ -100,6 +100,28 @@
     input.addEventListener('input', clearError);
   }
 
+  /* ---- image skeletons ---------------------------------------------------
+     The photo cells hold a skeleton until their image decodes. Two cases
+     matter more than the happy path: a cached image must resolve before
+     paint so the skeleton never flashes, and a failed image must clear the
+     skeleton too, leaving the scrim and alt text rather than shimmering
+     forever. */
+  document.querySelectorAll('.cell--photo').forEach((cell) => {
+    const img = cell.querySelector('img');
+    if (!img) return;
+
+    const settle = () => cell.classList.add('is-loaded');
+
+    // Already decoded (cache, or bfcache restore): resolve immediately.
+    if (img.complete && img.naturalWidth > 0) {
+      settle();
+      return;
+    }
+
+    img.addEventListener('load', settle, { once: true });
+    img.addEventListener('error', settle, { once: true });
+  });
+
   /* ---- scroll reveals ----------------------------------------------------
      Reveals the contents of each section rather than the whole block, so the
      page reads as things arriving in sequence instead of slabs fading in. */

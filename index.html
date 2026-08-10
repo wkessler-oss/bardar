@@ -18,6 +18,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <link rel="stylesheet" href="styles.css" />
+  <!-- Skeletons hide the images until JS resolves them, so they only apply
+       when JS is actually running. Without this the photos would stay hidden
+       behind a permanent shimmer if the script failed to load. -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <!-- ambient glow backdrop -->
@@ -158,6 +162,7 @@
       <div class="bento">
         <article class="cell cell--wide cell--photo">
           <img src="img/crowd-packed-street-night.webp" alt="A packed nightlife street seen from a balcony after dark" width="1000" height="664" loading="lazy" decoding="async" />
+          <span class="skel" aria-hidden="true"></span>
           <div class="cell__body">
             <h3>Live crowd tracking</h3>
             <p>Real-time occupancy for every venue so you know if it's packed, picking up, or dead, updated minute by minute.</p>
@@ -182,6 +187,7 @@
 
         <article class="cell cell--wide cell--photo">
           <img src="img/bar-street-patios-daytime.webp" alt="A cobblestone street lined with pub patios and outdoor tables" width="1920" height="1080" loading="lazy" decoding="async" />
+          <span class="skel" aria-hidden="true"></span>
           <div class="cell__body">
             <h3>Smart recommendations</h3>
             <p>bardar learns what you love and surfaces the spots most likely to make your night, for you and your group.</p>
