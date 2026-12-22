@@ -81,16 +81,18 @@ class SignupTest(unittest.TestCase):
             srv = HTTPServer(("127.0.0.1", 0), signup.handler)
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             try:
-                def req(method, body=None):
+                def req(method, body=None, headers={}):
                     c = http.client.HTTPConnection(*srv.server_address, timeout=5)
-                    c.request(method, "/api/signup", body)
+                    c.request(method, "/api/signup", body, headers)
                     r = c.getresponse()
                     return r.status, json.loads(r.read())
 
                 self.assertEqual(req("GET"), (200, {"sitekey": "site"}))
                 self.assertEqual(req("POST", json.dumps(GOOD)), (200, {"ok": True}))
-                for body in ("", "{", b"\xff", "x" * 5000):
+                for body in ("", "{", b"\xff"):
                     self.assertEqual(req("POST", body)[0], 400)
+                # Only claim the size: the server refuses unread, and a real body would race the reset.
+                self.assertEqual(req("POST", headers={"Content-Length": "5000"})[0], 400)
             finally:
                 srv.shutdown()
                 srv.server_close()
