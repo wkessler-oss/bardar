@@ -623,6 +623,9 @@ section { padding-inline: clamp(20px, 5vw, 48px); }
 .cta__input:focus-visible { outline: none; border-color: var(--green-2); box-shadow: 0 0 0 4px rgba(31,202,82,0.18); }
 .cta__input[aria-invalid="true"] { border-color: #B42318; }
 .cta__row .btn { flex: 0 0 auto; }
+.cta__row .btn:disabled { opacity: 0.6; cursor: progress; }
+.cta__trap { position: absolute; left: -9999px; }
+.cta__check:not(:empty) { margin-top: 10px; }
 .cta__help  { margin: 10px 0 0; font-size: 0.85rem; color: var(--faint); }
 .cta__error { margin: 8px 0 0; font-size: 0.85rem; font-weight: 600; color: #B42318; }
 .cta__help[hidden], .cta__error[hidden], .cta__notice[hidden] { display: none; }

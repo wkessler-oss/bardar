@@ -5,3 +5,5 @@
 *.pem
 *.key
 .vercel/
+
+__pycache__/

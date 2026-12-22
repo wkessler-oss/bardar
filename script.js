@@ -64,11 +64,14 @@
   }
 
   /* ---- notify form -------------------------------------------------------
-     No backend yet, so this validates inline and confirms. Error text sits
-     below the input; the success message replaces the form. */
+     Saves through /api/signup, and only confirms once the address is really
+     stored. The Turnstile bot check loads when someone first touches the
+     form, so other visitors never contact Cloudflare. */
   const form = document.querySelector('.cta__notify');
   if (form) {
     const input = form.querySelector('.cta__input');
+    const button = form.querySelector('button');
+    const label = button.textContent;
     const error = document.getElementById('notify-error');
     const help = document.getElementById('notify-help');
     const done = document.getElementById('notify-msg');
@@ -79,22 +82,93 @@
       input.removeAttribute('aria-invalid');
     };
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+    const showError = (text) => {
+      error.textContent = text;
+      error.hidden = false;
+      help.hidden = true;
+    };
 
-      if (!ok) {
-        error.hidden = false;
-        help.hidden = true;
+    let check = null;            // resolves to the Turnstile widget id
+    let settle = null;           // the submit currently waiting for a token
+    const loadCheck = () => {
+      check ??= (async () => {
+        const res = await fetch('/api/signup');
+        if (!res.ok) throw new Error('signup unavailable');
+        const { sitekey } = await res.json();
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.append(s);
+        });
+        const fail = () => { settle?.reject(new Error('bot check failed')); return true; };
+        return window.turnstile.render('#notify-check', {
+          sitekey,
+          size: 'flexible',
+          execution: 'execute',
+          appearance: 'interaction-only',
+          callback: (token) => settle?.resolve(token),
+          'error-callback': fail,
+          'timeout-callback': fail,
+          'unsupported-callback': fail,
+        });
+      })();
+      check.catch(() => { check = null; }); // let the next attempt retry
+      return check;
+    };
+
+    // Tokens work once, so every submit asks for a fresh one.
+    const getToken = async () => {
+      const id = await loadCheck();
+      return new Promise((resolve, reject) => {
+        settle = { resolve, reject };
+        window.turnstile.reset(id);
+        window.turnstile.execute(id);
+      });
+    };
+
+    form.addEventListener('focusin', () => { loadCheck().catch(() => {}); }, { once: true });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (button.disabled) return;
+      const email = input.value.trim();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('Enter a valid email address.');
         input.setAttribute('aria-invalid', 'true');
         input.focus();
         return;
       }
 
       clearError();
-      done.textContent = "You're on the list. We'll email you the moment bardar launches.";
-      done.hidden = false;
-      form.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Saving...';
+      try {
+        const token = await getToken();
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, token, fax: form.elements.fax.value }),
+        });
+        if (res.status === 400) {
+          showError('Enter a valid email address.');
+        } else if (res.status === 429) {
+          showError('Too many tries. Wait a few minutes and try again.');
+        } else if (!res.ok) {
+          throw new Error(`signup ${res.status}`);
+        } else {
+          done.textContent = "You're on the list. We'll email you the moment bardar launches.";
+          done.hidden = false;
+          form.hidden = true;
+        }
+      } catch {
+        showError("That didn't save. Please try again.");
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
     });
 
     input.addEventListener('input', clearError);

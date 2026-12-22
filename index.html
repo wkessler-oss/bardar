@@ -57,7 +57,7 @@
 
       <div class="hero">
         <div class="hero__copy">
-          <span class="eyebrow"><span class="pulse-dot"></span> Launching October 1, 2026</span>
+          <span class="eyebrow"><span class="pulse-dot"></span> Coming soon</span>
           <h1 class="hero__title">
             <span class="hero__static">Know where the night is</span>
             <span class="rotator" aria-hidden="true">
@@ -126,7 +126,7 @@
     <section class="strip">
       <p class="strip__line">No more guessing. No more wasted cover charges. No more walking into an empty room.</p>
       <dl class="strip__facts">
-        <div><dt>Launch</dt><dd>Oct 1, 2026</dd></div>
+        <div><dt>Launch</dt><dd>Coming soon</dd></div>
         <div><dt>Price</dt><dd>Free</dd></div>
         <div><dt>Platforms</dt><dd>iOS &amp; Android</dd></div>
       </dl>
@@ -224,7 +224,7 @@
         </details>
         <details class="faq__item">
           <summary><span>When and where does bardar launch?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
-          <div class="faq__panel"><p>bardar launches October 1, 2026 on iOS and Android, starting in major nightlife cities and rolling out to more shortly after. Get notified and we'll tell you the moment it's live near you.</p></div>
+          <div class="faq__panel"><p>bardar is coming soon to iOS and Android, starting in major nightlife cities and rolling out to more shortly after. Get notified and we'll tell you the moment it's live near you.</p></div>
         </details>
         <details class="faq__item">
           <summary><span>Is bardar free to use?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
@@ -236,7 +236,7 @@
         </details>
         <details class="faq__item">
           <summary><span>How is my privacy handled?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
-          <div class="faq__panel"><p>Location and activity signals are anonymized and aggregated. We never share who you are or where you've been, bardar is about the crowd, not the individual.</p></div>
+          <div class="faq__panel"><p>Location and activity signals are anonymized and aggregated. We never share who you are or where you've been, bardar is about the crowd, not the individual. If you join the launch list, our email provider stores your address and we only use it to tell you about the launch.</p></div>
         </details>
       </div>
     </section>
@@ -246,7 +246,7 @@
       <div class="cta__inner">
         <img src="favicon.svg" alt="" width="72" height="72" class="cta__mark" />
         <h2>Be there on night one.</h2>
-        <p>bardar launches <strong>October 1, 2026</strong> on iOS and Android. Get notified and walk into the right room from day one, free to download.</p>
+        <p>bardar is <strong>coming soon</strong> to iOS and Android. Get notified and walk into the right room from day one, free to download.</p>
 
         <form class="cta__notify" novalidate>
           <label class="cta__label" for="notify-email">Email address</label>
@@ -254,6 +254,12 @@
             <input id="notify-email" name="email" type="email" class="cta__input" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-describedby="notify-help" required />
             <button type="submit" class="btn btn--primary">Get notified</button>
           </div>
+          <!-- Spam trap: people never see this field, so anything in it came from a bot. -->
+          <div class="cta__trap" aria-hidden="true">
+            <label for="notify-fax">Leave this empty</label>
+            <input id="notify-fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="cta__check" id="notify-check"></div>
           <p class="cta__help" id="notify-help">One email at launch. Nothing else.</p>
           <p class="cta__error" id="notify-error" role="alert" hidden>Enter a valid email address.</p>
         </form>
@@ -264,7 +270,7 @@
             <img src="appstore-badge.svg" alt="Coming soon to the App Store" width="162" height="48" />
           </span>
         </div>
-        <p class="cta__soon">App Store link goes live October 1, 2026</p>
+        <p class="cta__soon">App Store link coming soon</p>
       </div>
     </section>
   </main>

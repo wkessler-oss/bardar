@@ -1,0 +1,91 @@
+"""Signup endpoint. GET returns the public Turnstile key, POST saves an email to Resend."""
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler
+
+VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+CONTACTS_URL = "https://api.resend.com/contacts"
+EMAIL = re.compile(r"[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+")
+MAX_BODY = 4096  # a Turnstile token is at most 2048 characters
+
+
+def call_json(url, body=None, headers=None):
+    """POST body, or GET without one. Return (status, parsed body), status 0 if unreachable."""
+    req = urllib.request.Request(
+        url,
+        None if body is None else json.dumps(body).encode(),
+        {"Content-Type": "application/json", "User-Agent": "bardar-signup", **(headers or {})},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as res:
+            return res.status, json.load(res)
+    except urllib.error.HTTPError as err:
+        return err.code, {}
+    except (OSError, ValueError):
+        return 0, {}
+
+
+def signup(data):
+    """Return the HTTP status for one signup attempt."""
+    secret = os.environ.get("TURNSTILE_SECRET_KEY")
+    api_key = os.environ.get("RESEND_API_KEY")
+    if not secret or not api_key:
+        print("signup: missing environment variables")
+        return 503
+
+    if not isinstance(data, dict):
+        return 400
+    email, token = data.get("email"), data.get("token")
+    if not isinstance(email, str) or not isinstance(token, str) or not token:
+        return 400
+    email = email.strip().lower()
+    if len(email) > 254 or not EMAIL.fullmatch(email):
+        return 400
+    if data.get("fax"):  # hidden field, only bots fill it: look successful, save nothing
+        return 200
+
+    status, result = call_json(VERIFY_URL, {"secret": secret, "response": token})
+    if status != 200:
+        print("signup: turnstile status", status)
+        return 502
+    if result.get("success") is not True:
+        return 403
+
+    auth = {"Authorization": f"Bearer {api_key}"}
+    status, _ = call_json(CONTACTS_URL, {"email": email}, auth)
+    if status in (200, 201):
+        return 200
+    # Maybe they are already on the list. Look them up, so we only confirm what is really stored.
+    found, _ = call_json(f"{CONTACTS_URL}/{urllib.parse.quote(email, safe='')}", None, auth)
+    if found == 200:
+        return 200
+    print("signup: resend status", status)  # never log the address
+    return 502
+
+
+class handler(BaseHTTPRequestHandler):
+    def reply(self, status, body):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(json.dumps(body).encode())
+
+    def do_GET(self):
+        key = os.environ.get("TURNSTILE_SITE_KEY")
+        self.reply(200 if key else 503, {"sitekey": key})
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+            if not 0 < length <= MAX_BODY:
+                raise ValueError
+            data = json.loads(self.rfile.read(length))
+        except ValueError:
+            return self.reply(400, {"ok": False})
+        status = signup(data)
+        self.reply(status, {"ok": status == 200})
