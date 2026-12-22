@@ -24,7 +24,11 @@ def call_json(url, body=None, headers=None):
         with urllib.request.urlopen(req, timeout=5) as res:
             return res.status, json.load(res)
     except urllib.error.HTTPError as err:
-        return err.code, {}
+        try:
+            body = json.load(err)
+        except (OSError, ValueError):
+            body = None
+        return err.code, body if isinstance(body, dict) else {}
     except (OSError, ValueError):
         return 0, {}
 
@@ -50,20 +54,22 @@ def signup(data):
 
     status, result = call_json(VERIFY_URL, {"secret": secret, "response": token})
     if status != 200:
-        print("signup: turnstile status", status)
+        print("signup: turnstile status", status, result.get("error-codes"))
         return 502
     if result.get("success") is not True:
+        print("signup: turnstile rejected", result.get("error-codes"))
         return 403
 
     auth = {"Authorization": f"Bearer {api_key}"}
-    status, _ = call_json(CONTACTS_URL, {"email": email}, auth)
+    status, error = call_json(CONTACTS_URL, {"email": email}, auth)
     if status in (200, 201):
         return 200
     # Maybe they are already on the list. Look them up, so we only confirm what is really stored.
     found, _ = call_json(f"{CONTACTS_URL}/{urllib.parse.quote(email, safe='')}", None, auth)
     if found == 200:
         return 200
-    print("signup: resend status", status)  # never log the address
+    # Log the error name only: the message could contain the address.
+    print("signup: resend status", status, error.get("name"))
     return 502
 
 

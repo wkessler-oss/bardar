@@ -64,6 +64,17 @@ class SignupTest(unittest.TestCase):
         for name in ("TURNSTILE_SECRET_KEY", "RESEND_API_KEY"):
             self.assertEqual(self.attempt(env={k: v for k, v in ENV.items() if k != name}), 503)
 
+    def test_logs_name_the_cause_but_never_the_address(self):
+        for kw, want in (
+            ({"verify": (200, {"success": False, "error-codes": ["invalid-input-response"]})}, "invalid-input-response"),
+            ({"save": (403, {"name": "restricted_api_key", "message": "sam@example.com"})}, "403 restricted_api_key"),
+        ):
+            with mock.patch("builtins.print") as out:
+                self.attempt(**kw)
+            line = " ".join(map(str, out.call_args.args))
+            self.assertIn(want, line)
+            self.assertNotIn("sam@", line)
+
     def test_http_layer(self):
         with mock.patch.dict(os.environ, ENV), mock.patch.object(signup.handler, "log_message"), \
                 mock.patch.object(signup, "call_json", lambda *a: (200, {"success": True})):
