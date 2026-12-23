@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous" />
   <link rel="stylesheet" href="styles.css" />
   <!-- Skeletons hide the images until JS resolves them, so they only apply
@@ -24,9 +24,6 @@
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <!-- ambient glow backdrop -->
-  <div class="aurora" aria-hidden="true"></div>
-
   <header class="nav" id="top">
     <a class="brand" href="#top" aria-label="bardar home">
       <img src="favicon.svg" alt="" class="brand__mark" width="34" height="34" />
@@ -50,23 +47,17 @@
   <main>
     <!-- ============ HERO: asymmetric split, copy left / live radar right ============ -->
     <section class="hero-wrap">
-      <!-- full-width animated WebGL bloom behind the whole hero -->
-      <div class="hero__shader" aria-hidden="true">
-        <canvas id="hero-shader"></canvas>
-      </div>
-
       <div class="hero">
         <div class="hero__copy">
-          <span class="eyebrow"><span class="pulse-dot"></span> Coming soon</span>
           <h1 class="hero__title">
             <span class="hero__static">Know where the night is</span>
             <span class="rotator" aria-hidden="true">
               <span class="rotator__sizer">happening</span>
-              <span class="rotator__word grad-text is-active">happening</span>
-              <span class="rotator__word grad-text">buzzing</span>
-              <span class="rotator__word grad-text">electric</span>
-              <span class="rotator__word grad-text">alive</span>
-              <span class="rotator__word grad-text">yours</span>
+              <span class="rotator__word is-active">happening</span>
+              <span class="rotator__word">buzzing</span>
+              <span class="rotator__word">electric</span>
+              <span class="rotator__word">alive</span>
+              <span class="rotator__word">yours</span>
             </span>
             <span class="sr-only">happening.</span>
           </h1>
@@ -77,40 +68,55 @@
           </div>
         </div>
 
-        <!-- The brand mark, running live. Real SVG, CSS-driven sweep. -->
+        <!-- The product idea in one picture: every dot is a person, every cluster a bar.
+             Each bar lights up as the sweep reaches it (--d is its angle in time). -->
         <div class="hero__radar" aria-hidden="true">
           <div class="radar">
-            <svg class="radar__svg" viewBox="0 0 400 400" role="presentation">
-              <defs>
-                <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="200" y2="24">
-                  <stop offset="0%"   stop-color="#1FCA52" stop-opacity=".34" />
-                  <stop offset="55%"  stop-color="#1FCA52" stop-opacity=".10" />
-                  <stop offset="100%" stop-color="#1FCA52" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-
-              <g class="radar__rings" fill="none">
-                <circle cx="200" cy="200" r="54" />
-                <circle cx="200" cy="200" r="98" />
-                <circle cx="200" cy="200" r="142" />
-                <circle cx="200" cy="200" r="186" />
-              </g>
-
-              <g class="radar__sweep">
-                <path d="M200 200 L200 14 A186 186 0 0 1 331 68 Z" fill="url(#sweep)" />
-                <line x1="200" y1="200" x2="200" y2="14" stroke="#1FCA52" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round" />
-              </g>
-
-              <circle cx="200" cy="200" r="3.5" fill="#0E7A38" />
-
-              <g class="radar__blips">
-                <circle class="blip blip--hot"  cx="270" cy="130" r="6"   style="--d:0ms" />
-                <circle class="blip blip--warm" cx="130" cy="254" r="5"   style="--d:440ms" />
-                <circle class="blip blip--hot"  cx="254" cy="270" r="5.5" style="--d:880ms" />
-                <circle class="blip blip--cool" cx="116" cy="146" r="4.5" style="--d:1320ms" />
-                <circle class="blip blip--warm" cx="308" cy="212" r="4.5" style="--d:1760ms" />
-              </g>
-            </svg>
+            <div class="radar__screen">
+              <img class="radar__layer" src="img/radar-map.svg" alt="" width="400" height="400" />
+              <div class="radar__sweep"></div>
+              <svg class="radar__layer" viewBox="0 0 400 400">
+                <defs>
+                  <g id="crowd-hot"><circle cx="3.0" cy="0.0" r="1.9"/><circle cx="-3.9" cy="3.6" r="1.9"/><circle cx="0.6" cy="-6.8" r="1.9"/><circle cx="4.9" cy="6.4" r="1.9"/><circle cx="-9.0" cy="-1.6" r="1.9"/><circle cx="8.5" cy="-5.4" r="1.9"/><circle cx="-2.8" cy="10.6" r="1.9"/><circle cx="-5.4" cy="-10.5" r="1.9"/><circle cx="11.8" cy="4.3" r="1.9"/><circle cx="-12.3" cy="5.1" r="1.9"/><circle cx="5.9" cy="-12.6" r="1.9"/><circle cx="4.4" cy="13.9" r="1.9"/><circle cx="-13.2" cy="-7.6" r="1.9"/><circle cx="15.4" cy="-3.4" r="1.9"/><circle cx="-9.4" cy="13.4" r="1.9"/><circle cx="-2.2" cy="-16.8" r="1.9"/><circle cx="13.4" cy="11.3" r="1.9"/><circle cx="-18.0" cy="0.7" r="1.9"/><circle cx="13.1" cy="-13.0" r="1.9"/><circle cx="-0.9" cy="19.0" r="1.9"/><circle cx="-12.5" cy="-14.9" r="1.9"/><circle cx="19.8" cy="2.7" r="1.9"/><circle cx="-16.7" cy="11.7" r="1.9"/><circle cx="4.6" cy="-20.3" r="1.9"/><circle cx="10.6" cy="18.5" r="1.9"/><circle cx="-20.7" cy="-6.6" r="1.9"/></g>
+                  <g id="crowd-warm"><circle cx="3.2" cy="0.0" r="1.9"/><circle cx="-4.1" cy="3.7" r="1.9"/><circle cx="0.6" cy="-7.1" r="1.9"/><circle cx="5.1" cy="6.7" r="1.9"/><circle cx="-9.4" cy="-1.7" r="1.9"/><circle cx="8.9" cy="-5.7" r="1.9"/><circle cx="-3.0" cy="11.1" r="1.9"/><circle cx="-5.7" cy="-10.9" r="1.9"/><circle cx="12.3" cy="4.5" r="1.9"/><circle cx="-12.8" cy="5.3" r="1.9"/><circle cx="6.2" cy="-13.2" r="1.9"/><circle cx="4.6" cy="14.6" r="1.9"/></g>
+                  <g id="crowd-cool"><circle cx="3.3" cy="0.0" r="1.9"/><circle cx="-4.2" cy="3.8" r="1.9"/><circle cx="0.6" cy="-7.2" r="1.9"/><circle cx="5.2" cy="6.8" r="1.9"/></g>
+                </defs>
+                <g class="radar__rings" fill="none">
+                  <circle cx="200" cy="200" r="60" /><circle cx="200" cy="200" r="110" /><circle cx="200" cy="200" r="160" />
+                  <circle class="radar__ticks" cx="200" cy="200" r="192" pathLength="360" />
+                </g>
+                <g class="bar bar--hot" transform="translate(266.4 118.8)" style="--d:-5.35s">
+                  <circle class="bar__ping" r="27" /><circle class="bar__area" r="27" />
+                  <use class="bar__crowd" href="#crowd-hot" transform="rotate(0)" />
+                </g>
+                <g class="bar bar--cool" transform="translate(322.3 205.8)" style="--d:-4.45s">
+                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
+                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(40)" />
+                </g>
+                <g class="bar bar--warm" transform="translate(275 258)" style="--d:-3.87s">
+                  <circle class="bar__ping" r="21" /><circle class="bar__area" r="21" />
+                  <use class="bar__crowd" href="#crowd-warm" transform="rotate(20)" />
+                </g>
+                <g class="bar bar--hot" transform="translate(149.7 300.1)" style="--d:-2.56s">
+                  <circle class="bar__ping" r="27" /><circle class="bar__area" r="27" />
+                  <use class="bar__crowd" href="#crowd-hot" transform="rotate(70)" />
+                </g>
+                <g class="bar bar--cool" transform="translate(113.8 215.2)" style="--d:-1.67s">
+                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
+                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(10)" />
+                </g>
+                <g class="bar bar--warm" transform="translate(106.4 121.2)" style="--d:-0.83s">
+                  <circle class="bar__ping" r="21" /><circle class="bar__area" r="21" />
+                  <use class="bar__crowd" href="#crowd-warm" transform="rotate(55)" />
+                </g>
+                <g class="bar bar--cool" transform="translate(145.1 68.9)" style="--d:-0.38s">
+                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
+                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(90)" />
+                </g>
+                <circle class="radar__you" cx="200" cy="200" r="6" />
+              </svg>
+              <span class="radar__tag"><strong>Packed</strong> 20 min wait</span>
+            </div>
 
             <ul class="radar__legend" role="list">
               <li><i class="key key--hot"></i>Packed</li>
@@ -290,7 +296,6 @@
     <p class="footer__copy">&copy; 2026 bardar. All rights reserved.</p>
   </footer>
 
-  <script src="shader.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
