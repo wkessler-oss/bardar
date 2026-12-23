@@ -596,7 +596,7 @@ section { padding-inline: clamp(20px, 5vw, 48px); }
 }
 .cta__mark { border-radius: var(--r-md); margin-bottom: 22px; box-shadow: 0 12px 40px -12px var(--glow); }
 .cta h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
-.cta p { color: var(--muted); margin: 14px 0 30px; font-size: 1.1rem; }
+.cta h2 + p { color: var(--muted); margin: 14px 0 30px; font-size: 1.1rem; }
 
 /* email notify form */
 .cta__notify { max-width: 480px; margin: 0 auto; text-align: left; }
@@ -634,6 +634,7 @@ section { padding-inline: clamp(20px, 5vw, 48px); }
   margin: 0 auto;
   max-width: 480px;
   font-weight: 600;
+  text-wrap: balance;
   color: var(--green-ink);
 }
 
