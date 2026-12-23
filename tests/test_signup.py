@@ -16,13 +16,18 @@ GOOD = {"email": " Sam@Example.com ", "token": "t", "fax": ""}
 
 
 class SignupTest(unittest.TestCase):
-    def attempt(self, data=GOOD, verify=(200, {"success": True}), save=(201, {}), found=404, env=ENV):
+    def attempt(self, data=GOOD, verify=(200, {"success": True}), save=(201, {}), found=404, env=ENV,
+                mail=(200, {})):
         self.calls = []
+        self.headers = {}
 
         def fake(url, body=None, headers=None):
             self.calls.append((url, body))
             if url == signup.VERIFY_URL:
                 return verify
+            if url == signup.EMAILS_URL:
+                self.headers = headers
+                return mail
             return (found, {}) if body is None else save
 
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(signup, "call_json", fake):
@@ -31,18 +36,44 @@ class SignupTest(unittest.TestCase):
     def saved(self):
         return [b["email"] for u, b in self.calls if u == signup.CONTACTS_URL]
 
+    def mailed(self):
+        return [b for u, b in self.calls if u == signup.EMAILS_URL]
+
     def test_saves_normalized_email(self):
         self.assertEqual(self.attempt(), 200)
         self.assertEqual(self.saved(), ["sam@example.com"])
 
-    def test_duplicate_looks_identical(self):
-        for code in (409, 422):
-            self.assertEqual(self.attempt(save=(code, {}), found=200), 200)
+    def test_new_signup_gets_one_confirmation_after_the_save(self):
+        self.assertEqual(self.attempt(), 200)
+        self.assertEqual(self.calls[-2][0], signup.CONTACTS_URL)
+        (mail,) = self.mailed()
+        self.assertEqual(mail["to"], ["sam@example.com"])
+        self.assertEqual(mail["from"], "bardar <will@bardar.io>")
+        self.assertIn("<h1", mail["html"])
+        self.assertIn("You're on the list.", mail["text"])
+        key = self.headers["Idempotency-Key"]
+        self.assertNotIn("sam", key)
+        self.attempt()
+        self.assertEqual(self.headers["Idempotency-Key"], key)  # a double submit sends once
+
+    def test_repeat_signup_looks_identical_but_gets_no_second_email(self):
+        self.assertEqual(self.attempt(found=200), 200)
         self.assertEqual(self.calls[-1][0], signup.CONTACTS_URL + "/sam%40example.com")
+        self.assertEqual((self.saved(), self.mailed()), ([], []))
+
+    def test_unclear_lookup_still_saves_but_sends_nothing(self):
+        for code in (0, 429, 500):
+            self.assertEqual(self.attempt(found=code), 200)
+            self.assertEqual((self.saved(), self.mailed()), (["sam@example.com"], []))
+
+    def test_failed_confirmation_does_not_fail_a_saved_signup(self):
+        for code in (0, 403, 429, 500):
+            self.assertEqual(self.attempt(mail=(code, {})), 200)
 
     def test_failed_save_is_never_reported_as_success(self):
         for code in (0, 401, 409, 422, 429, 500):
             self.assertEqual(self.attempt(save=(code, {})), 502)
+            self.assertEqual(self.mailed(), [])
 
     def test_bot_check_failure_or_outage_saves_nothing(self):
         for verify, want in (((200, {"success": False}), 403), ((200, {}), 403), ((0, {}), 502)):
@@ -68,6 +99,7 @@ class SignupTest(unittest.TestCase):
         for kw, want in (
             ({"verify": (200, {"success": False, "error-codes": ["invalid-input-response"]})}, "invalid-input-response"),
             ({"save": (403, {"name": "restricted_api_key", "message": "sam@example.com"})}, "403 restricted_api_key"),
+            ({"mail": (429, {"name": "daily_quota_exceeded", "message": "sam@example.com"})}, "429 daily_quota_exceeded"),
         ):
             with mock.patch("builtins.print") as out:
                 self.attempt(**kw)
