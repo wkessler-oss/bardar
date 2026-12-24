@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bardar</title>
+  <title>bardar: live bar crowds near you</title>
   <meta name="description" content="bardar gives you live crowd and vibe tracking for bars near you. Find the right spot, skip the dead ones." />
   <link rel="icon" href="favicon.ico?v=3" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3" />
@@ -13,6 +13,12 @@
   <meta property="og:title" content="bardar, find the bar that's actually buzzing" />
   <meta property="og:description" content="Live crowd and vibe tracking for bars near you. Find the right spot, skip the dead ones." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bardar.io/" />
+  <meta property="og:image" content="https://bardar.io/img/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The bardar radar: a city map with packed, filling up and quiet bars marked" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -37,7 +43,7 @@
     </nav>
 
     <div class="nav__end">
-      <a href="#get" class="btn btn--primary btn--sm">Get notified</a>
+      <a href="#hero-email" class="btn btn--primary btn--sm">Get notified</a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
         <i class="ph ph-list" aria-hidden="true"></i>
       </button>
@@ -62,9 +68,23 @@
             <span class="sr-only">happening.</span>
           </h1>
           <p class="hero__sub">Live crowd and vibe tracking for the bars near you. Find the spot that's buzzing, skip the dead ones.</p>
-          <div class="hero__cta">
-            <a href="#get" class="btn btn--primary">Get notified</a>
-            <a href="#how" class="btn btn--ghost">How it works</a>
+          <div class="hero__notify">
+            <form class="notify" novalidate>
+              <label class="sr-only" for="hero-email">Email address</label>
+              <div class="notify__row">
+                <input id="hero-email" name="email" type="email" class="notify__input" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-describedby="hero-help" required />
+                <button type="submit" class="btn btn--primary">Get notified</button>
+              </div>
+              <!-- Spam trap: people never see this field, so anything in it came from a bot. -->
+              <div class="notify__trap" aria-hidden="true">
+                <label for="hero-fax">Leave this empty</label>
+                <input id="hero-fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="notify__check"></div>
+              <p class="notify__help" id="hero-help">A quick confirmation now, then one email at launch.</p>
+              <p class="notify__error" role="alert" hidden></p>
+            </form>
+            <p class="notify__done" role="status" hidden></p>
           </div>
         </div>
 
@@ -254,29 +274,32 @@
         <h2>Be there on night one.</h2>
         <p>bardar is <strong>coming soon</strong> to iOS and Android. Get notified and walk into the right room from day one, free to download.</p>
 
-        <form class="cta__notify" novalidate>
-          <label class="cta__label" for="notify-email">Email address</label>
-          <div class="cta__row">
-            <input id="notify-email" name="email" type="email" class="cta__input" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-describedby="notify-help" required />
+        <form class="notify" novalidate>
+          <label class="notify__label" for="notify-email">Email address</label>
+          <div class="notify__row">
+            <input id="notify-email" name="email" type="email" class="notify__input" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-describedby="notify-help" required />
             <button type="submit" class="btn btn--primary">Get notified</button>
           </div>
           <!-- Spam trap: people never see this field, so anything in it came from a bot. -->
-          <div class="cta__trap" aria-hidden="true">
+          <div class="notify__trap" aria-hidden="true">
             <label for="notify-fax">Leave this empty</label>
             <input id="notify-fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
           </div>
-          <div class="cta__check" id="notify-check"></div>
-          <p class="cta__help" id="notify-help">A quick confirmation now, then one email at launch.</p>
-          <p class="cta__error" id="notify-error" role="alert" hidden>Enter a valid email address.</p>
+          <div class="notify__check"></div>
+          <p class="notify__help" id="notify-help">A quick confirmation now, then one email at launch.</p>
+          <p class="notify__error" role="alert" hidden></p>
         </form>
-        <p class="cta__notice" id="notify-msg" role="status" hidden></p>
+        <p class="notify__done" role="status" hidden></p>
 
         <div class="cta__buttons">
           <span class="badge badge--soon">
             <img src="appstore-badge.svg" alt="Coming soon to the App Store" width="162" height="48" />
           </span>
+          <span class="badge badge--soon">
+            <img src="googleplay-badge.svg" alt="Coming soon to Google Play" width="178" height="48" />
+          </span>
         </div>
-        <p class="cta__soon">App Store link coming soon</p>
+        <p class="cta__soon">Coming soon to both stores</p>
       </div>
     </section>
   </main>
@@ -293,6 +316,7 @@
       <a href="#faq">FAQ</a>
       <a href="#get">Get notified</a>
     </nav>
+    <p class="footer__contact">Questions? <a href="mailto:will@bardar.io">will@bardar.io</a></p>
     <p class="footer__copy">&copy; 2026 bardar. All rights reserved.</p>
   </footer>
 

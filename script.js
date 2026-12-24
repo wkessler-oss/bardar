@@ -63,18 +63,30 @@
     });
   }
 
-  /* ---- notify form -------------------------------------------------------
+  /* ---- notify forms ------------------------------------------------------
      Saves through /api/signup, and only confirms once the address is really
      stored. The Turnstile bot check loads when someone first touches the
      form, so other visitors never contact Cloudflare. */
-  const form = document.querySelector('.cta__notify');
-  if (form) {
-    const input = form.querySelector('.cta__input');
+  let turnstile = null;          // the script, loaded once for both forms
+  const loadTurnstile = () => {
+    turnstile ??= new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.append(s);
+    });
+    turnstile.catch(() => { turnstile = null; }); // let the next attempt retry
+    return turnstile;
+  };
+
+  document.querySelectorAll('.notify').forEach((form) => {
+    const input = form.querySelector('.notify__input');
     const button = form.querySelector('button');
     const label = button.textContent;
-    const error = document.getElementById('notify-error');
-    const help = document.getElementById('notify-help');
-    const done = document.getElementById('notify-msg');
+    const error = form.querySelector('.notify__error');
+    const help = form.querySelector('.notify__help');
+    const done = form.parentElement.querySelector('.notify__done');
 
     const clearError = () => {
       error.hidden = true;
@@ -95,15 +107,9 @@
         const res = await fetch('/api/signup');
         if (!res.ok) throw new Error('signup unavailable');
         const { sitekey } = await res.json();
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.append(s);
-        });
+        await loadTurnstile();
         const fail = () => { settle?.reject(new Error('bot check failed')); return true; };
-        return window.turnstile.render('#notify-check', {
+        return window.turnstile.render(form.querySelector('.notify__check'), {
           sitekey,
           size: 'flexible',
           execution: 'execute',
@@ -172,7 +178,7 @@
     });
 
     input.addEventListener('input', clearError);
-  }
+  });
 
   /* ---- image skeletons ---------------------------------------------------
      The photo cells hold a skeleton until their image decodes. Two cases
