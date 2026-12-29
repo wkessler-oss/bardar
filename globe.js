@@ -39,8 +39,8 @@
   const modeButtons = document.querySelectorAll('.modes button');
 
   /* ---------- cards ----------
-     Cards start with a small photo and swap to the full one on the first input. */
-  let live = false, idle = false;
+     Cards use small photos. The full ones load when a bar opens, or for the large cards in the scroll layout. */
+  let live = false, idle = false, visible = true;
   const src = (i) => `/img/bars/${BARS[i][0]}.webp`;
   const makeCard = (i, repeat) => {
     const [slug, name, street] = BARS[i];
@@ -61,7 +61,7 @@
   let featured = 0, swapTimer = 0;
   const fillFeature = () => {
     const [, name, street] = BARS[featured];
-    feature.innerHTML = `<img src="${src(featured)}" width="600" height="800" alt="${name}, ${street}" draggable="false"><div class="cap"><b>${name}</b><span>${street}</span></div>`;
+    feature.innerHTML = `<img src="${src(featured)}" width="600" height="800" alt="${name}, ${street}" draggable="false" style="background: url(/img/bars/${BARS[featured][0]}-thumb.webp) center / cover"><div class="cap"><b>${name}</b><span>${street}</span></div>`;
   };
   const isOpen = () => !feature.classList.contains('hidden');
   const close = () => feature.classList.add('hidden');
@@ -76,7 +76,7 @@
   /* ---------- layouts: each returns [x, y, z, rotateY, size, opacity, rotateX] ---------- */
   let W, H, F, F2, Fw, cw, portrait = false, clock = 0;
   function resize() {
-    W = innerWidth; H = innerHeight;
+    W = stage.clientWidth; H = stage.clientHeight;
     portrait = W < 720 && H > W;
     F = (portrait ? W * 0.62 : Math.min(W * 0.42, H * 0.75, 620)) * 3.4;
     F2 = portrait ? W * 0.8 : Math.max(W * 0.6, H * 0.7);   // wide lens for the scroll tunnel
@@ -164,8 +164,8 @@
     }).sort((a, b) => a[0] - b[0]);
     ctx.globalAlpha = alpha;
     ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.strokeStyle = 'rgba(11,107,49,0.32)';
+    ctx.fillStyle = 'rgba(11,107,49,0.04)';
     for (const [, pts] of faces) {
       ctx.beginPath();
       pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -183,6 +183,17 @@
   let fromCards = null, fromGhosts = null, fromMix = null;
   const lastCards = [], lastGhosts = [], lastMix = {};
 
+  let full = false;
+  function loadFull() {
+    if (full) return;
+    full = true;
+    cards.forEach((el, i) => {
+      const img = el.querySelector('img'), big = new Image();
+      big.src = src(i);
+      big.decode().then(() => { img.src = big.src; }).catch(() => {});   // keep the small photo if the full one fails
+    });
+  }
+
   // Start each transition from where every tile is right now, so quick repeated clicks never snap.
   function switchMode(m) {
     if (m === mode) return;
@@ -193,6 +204,7 @@
     blend = reduce ? 1 : 0; blendStart = performance.now();
     modeButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
     close();
+    if (m === 'scroll') loadFull();
   }
   modeButtons.forEach((b) => b.addEventListener('click', () => switchMode(b.dataset.mode)));
 
@@ -217,16 +229,10 @@
     release();
   });
   addEventListener('pointercancel', release);
-  stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (mode === 'scroll') { scrollVel -= e.deltaY * 0.12; yawVel += e.deltaX * 0.00008; }
-    else if (mode === 'globe') vel += d * 0.00012;
-    else scrollVel -= d * 0.15;
-  }, { passive: false });
   // Arrow keys open and step through the bars, so the page works without a mouse.
   addEventListener('keydown', (e) => {
-    if (credits.open) return;
+    // only while the globe fills most of the screen, and never while typing an email
+    if (credits.open || e.target.closest?.('input') || stage.getBoundingClientRect().bottom < innerHeight / 2) return;
     if (e.key === 'ArrowRight') show(isOpen() ? featured + 1 : featured);
     if (e.key === 'ArrowLeft') show(isOpen() ? featured - 1 : featured);
     if (e.key === 'Escape') close();
@@ -282,26 +288,23 @@
       place(ghosts[k], pose, f);
     }
     drawRing(rot * 1.6 + px * 0.8 + scroll * 0.004 * tunnel, (-0.25 + py * 0.5) * (1 - tunnel) + (-0.08 + py * 0.3) * tunnel, ring, f, 0.55 * (1 - tunnel) + 1.35 * tunnel);
-    if (live) requestAnimationFrame(frame); else idle = true;
+    if (live && visible) requestAnimationFrame(frame); else idle = true;
   }
 
   /* ---------- start ----------
-     The first frame draws at once; motion and full-size photos wait for the first input, which keeps the page light to load. */
+     The first frame draws at once; motion waits for the first input, which keeps the page light to load. */
   const INPUTS = ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown'];
   const wake = () => { if (idle) { idle = false; requestAnimationFrame(frame); } };
   function start() {
     if (live) return;
     live = true;
     INPUTS.forEach((n) => removeEventListener(n, start, true));
-    stage.querySelectorAll('.card').forEach((el) => {
-      const img = el.querySelector('img'), full = new Image();
-      full.src = src(+el.dataset.i);
-      full.decode().then(() => { img.src = full.src; }).catch(() => {});   // keep the small photo if the full one fails
-    });
     wake();
   }
   INPUTS.forEach((n) => addEventListener(n, start, { capture: true, passive: true }));
   addEventListener('resize', () => { resize(); wake(); });
+  // stop drawing once the visitor scrolls past the globe
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(stage);
   resize();
   requestAnimationFrame(frame);
 })();

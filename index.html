@@ -24,6 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="globe.css" />
   <!-- Skeletons hide the images until JS resolves them, so they only apply
        when JS is actually running. Without this the photos would stay hidden
        behind a permanent shimmer if the script failed to load. -->
@@ -40,7 +41,6 @@
       <a href="#how">How it works</a>
       <a href="#features">Features</a>
       <a href="#faq">FAQ</a>
-      <a href="/bars">Madison bars</a>
     </nav>
 
     <div class="nav__end">
@@ -52,6 +52,29 @@
   </header>
 
   <main>
+    <!-- ============ GLOBE: first screen, real Madison bars (globe.js, globe.css) ============ -->
+    <section class="globe" id="globe" aria-label="Madison bars">
+      <div class="stage" id="stage">
+        <canvas id="voxel" aria-hidden="true"></canvas>
+        <div class="feature hidden" id="feature" aria-live="polite"></div>
+      </div>
+      <div class="bottom">
+        <div>
+          <div class="intro">
+            <h2>24 real bars in Madison, Wisconsin</h2>
+            <p>Drag to spin, then tap a bar to open it.</p>
+          </div>
+          <div class="modes" role="group" aria-label="Layout">
+            <button type="button" data-mode="globe" aria-pressed="true">Globe</button>
+            <button type="button" data-mode="grid" aria-pressed="false">Grid</button>
+            <button type="button" data-mode="scroll" aria-pressed="false">Scroll</button>
+            <button type="button" data-mode="wave" aria-pressed="false">Wave</button>
+          </div>
+        </div>
+        <button type="button" class="credits-open" id="credits-open">Photo credits</button>
+      </div>
+    </section>
+
     <!-- ============ HERO: asymmetric split, copy left / live radar right ============ -->
     <section class="hero-wrap">
       <div class="hero">
@@ -321,6 +344,43 @@
     <p class="footer__copy">&copy; 2026 bardar. All rights reserved.</p>
   </footer>
 
+  <div class="tip" id="tip" aria-hidden="true"></div>
+
+  <dialog class="credits" id="credits" aria-labelledby="credits-title">
+    <header>
+      <h2 id="credits-title">Photo credits</h2>
+      <form method="dialog"><button>Close</button></form>
+    </header>
+    <p>Photos come from Wikimedia Commons and were cropped, resized and slightly desaturated. Some are over ten years old, so a bar may look different today. The bars shown aren't affiliated with bardar.</p>
+    <ul>
+      <li>The Cardinal Bar: <a href="https://commons.wikimedia.org/wiki/File:Cardinal_Bar_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Caribou Tavern: <a href="https://commons.wikimedia.org/wiki/File:Caribou_Tavern_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Church Key: <a href="https://commons.wikimedia.org/wiki/File:Church_Key_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Come Back Inn: <a href="https://commons.wikimedia.org/wiki/File:Come_Back_In_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Coopers Tavern: <a href="https://commons.wikimedia.org/wiki/File:Coopers_Tavern_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Crystal Corner Bar: <a href="https://commons.wikimedia.org/wiki/File:Crystal_Corner_Bar_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Great Dane Pub: <a href="https://commons.wikimedia.org/wiki/File:Brew_Pub_Sign,_Alexander_Findlay_Building,_King_Street_and_Doty_Street,_Madison,_WI_(52745553443).jpg" rel="noopener">photo</a> by Warren LeMay, <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="noopener">CC BY-SA 2.0</a></li>
+      <li>Hawk's: <a href="https://commons.wikimedia.org/wiki/File:Hawk%27s_Bar_%5E_Grill_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>High Noon Saloon: <a href="https://commons.wikimedia.org/wiki/File:High_Noon_Saloon_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Jordan's Big Ten Pub: <a href="https://commons.wikimedia.org/wiki/File:Jordan%27s_Big_Ten_Pub_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Kollege Klub: <a href="https://commons.wikimedia.org/wiki/File:Kollege_Klub_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Laurel Tavern: <a href="https://commons.wikimedia.org/wiki/File:The_Laurel_Tavern_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Mackesey's Irish Pub: <a href="https://commons.wikimedia.org/wiki/File:Mackesey%27s_Irish_Pub_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Mickey's Tavern: <a href="https://commons.wikimedia.org/wiki/File:Mickey%27s_Tavern_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Mondays: <a href="https://commons.wikimedia.org/wiki/File:Mondays_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>The Nitty Gritty: <a href="https://commons.wikimedia.org/wiki/File:Nitty_Gritty_Birthday_Bar_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>The Old Fashioned: <a href="https://commons.wikimedia.org/wiki/File:The_Old_Fashioned_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Red Rock Saloon: <a href="https://commons.wikimedia.org/wiki/File:Red_Rock_Saloon_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>State Street Brats: <a href="https://commons.wikimedia.org/wiki/File:State_Street_Brats_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Tempest: <a href="https://commons.wikimedia.org/wiki/File:Tempest_Oyster_Bar_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Tip Top Tavern: <a href="https://commons.wikimedia.org/wiki/File:Tip_Top_Tavern_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Tornado Room: <a href="https://commons.wikimedia.org/wiki/File:Tornado_Steakhouse_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Wilson's Bar: <a href="https://commons.wikimedia.org/wiki/File:Wilson%27s_Bar_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+      <li>Woof's: <a href="https://commons.wikimedia.org/wiki/File:Woof%27s_-_panoramio.jpg" rel="noopener">photo</a> by Corey Coyle, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener">CC BY 3.0</a></li>
+    </ul>
+  </dialog>
+
   <script src="script.js" defer></script>
+  <script src="globe.js" defer></script>
 </body>
 </html>
