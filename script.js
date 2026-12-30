@@ -29,6 +29,52 @@
     }
   }
 
+  /* ---- sample night -------------------------------------------------------
+     Plays 8 PM to midnight on the phone once each time it scrolls into view:
+     bars fill up, the list re-sorts, busiest first, and the battery drains.
+     Sample numbers, not live data. */
+  const night = document.querySelector('.night');
+  if (night && !reduce && 'IntersectionObserver' in window) {
+    const HOURS = [['8:00', 82], ['9:00', 76], ['10:00', 69], ['11:00', 61], ['12:00', 52]];   // time, battery
+    const CROWD = {               // percent full at each hour; a new number one also needs its photo in .app__top
+      'mondays':            [15, 30, 66, 90, 100],
+      'kollege-klub':       [10, 20, 57, 85, 96],
+      'state-street-brats': [40, 55, 65, 75, 78],
+      'nitty-gritty':       [44, 50, 55, 60, 62],
+      'jordans':            [30, 38, 44, 48, 50],
+    };
+    const rows = [...night.querySelectorAll('.app__bar')];
+    const top = night.querySelector('.app__top');
+    const battery = night.querySelector('.ios__battery');
+    const paint = (el, l) => {
+      el.dataset.crowd = l >= 80 ? 'hot' : l >= 45 ? 'warm' : 'cool';
+      el.style.setProperty('--level', l / 100);
+      el.querySelector('.app__state').textContent = l >= 80 ? 'Packed' : l >= 45 ? 'Filling up' : 'Quiet';
+    };
+    const show = (h) => {
+      const level = (row) => CROWD[row.dataset.bar][h];
+      night.querySelector('.ios__time').textContent = HOURS[h][0];
+      battery.style.setProperty('--charge', HOURS[h][1]);
+      battery.firstElementChild.textContent = HOURS[h][1];
+      const order = [...rows].sort((a, b) => level(b) - level(a));
+      order.forEach((row, rank) => { paint(row, level(row)); row.style.setProperty('--rank', rank); });
+
+      const first = order[0], l = level(first);
+      paint(top, l);
+      top.querySelectorAll('img').forEach((img) => img.classList.toggle('is-on', img.dataset.top === first.dataset.bar));
+      top.querySelector('.app__name').textContent = first.querySelector('b').textContent;
+      top.querySelector('.app__wait').textContent = l >= 80 ? `${l - 70} min wait` : 'No line';
+      top.querySelector('.app__reports').textContent = `${Math.round(l / 5)} reports`;
+    };
+    let hour = 0, timer = 0;
+    const step = () => { show(++hour); if (hour === HOURS.length - 1) clearInterval(timer); };
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (!e.isIntersecting) { show(hour = 0); return; }   // rewind while nobody is looking
+      timer = setInterval(step, 2000);
+    }, { threshold: 0.1 }).observe(night);
+  }
+
   /* ---- mobile nav --------------------------------------------------------- */
   const nav = document.querySelector('.nav');
   const toggle = document.querySelector('.nav__toggle');

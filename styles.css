@@ -1,6 +1,6 @@
 /* ============================================================
    bardar, landing page
-   Light theme: clean white surfaces, green radar identity
+   Light theme: clean white surfaces, green identity
    ============================================================ */
 
 :root {
@@ -187,7 +187,7 @@ section { padding-inline: var(--gutter); }
   width: 100%;
   max-width: calc(var(--maxw) - 2 * var(--gutter));
   margin: 0 auto;
-  padding-block: clamp(48px, 7vw, 96px);
+  padding-block: clamp(48px, 5vw, 64px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
@@ -205,7 +205,7 @@ section { padding-inline: var(--gutter); }
 .hero__copy > :nth-child(2) { animation-delay: 140ms; }
 .hero__copy > :nth-child(3) { animation-delay: 220ms; }
 .hero__copy > :nth-child(4) { animation-delay: 300ms; }
-.hero__radar { opacity: 0; transform: translateY(18px); animation: rise .8s var(--ease-out) 340ms forwards; }
+.hero__night { opacity: 0; transform: translateY(18px); animation: rise .8s var(--ease-out) 340ms forwards; }
 @keyframes rise { to { opacity: 1; transform: translateY(0); } }
 
 .hero__title {
@@ -246,75 +246,113 @@ section { padding-inline: var(--gutter); }
 }
 .hero__notify { width: 100%; max-width: 480px; }
 #hero-email { scroll-margin-top: 60svh; }   /* the nav button lands with the headline in view */
+@media (min-width: 1041px) { #hero-email { scroll-margin-top: 66svh; } }   /* and the whole phone */
 
-/* ---- hero radar ---- */
-.radar { display: grid; justify-items: center; gap: 24px; }
-.radar__screen {
+/* ---- hero: an iPhone 15 running the app on a sample night ---- */
+.night { display: grid; justify-items: center; gap: 20px; }
+.night__note { font-size: 0.85rem; color: var(--faint); }
+
+/* the phone: green aluminum edge, black border, screen. Radii step down by each layer's thickness. */
+.iphone {
   position: relative;
-  width: min(100%, 480px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #071C12;   /* water, until the map loads over it */
-  box-shadow: 0 0 0 1px #0A2A1A, 0 0 0 8px #FFFFFF, 0 0 0 9px var(--border), 0 24px 48px -16px rgba(11, 36, 23, 0.28);
+  width: 312px; height: 644px;
+  padding: 12px;
+  border-radius: 54px;
+  background: linear-gradient(100deg, #E3EDDF, #B9C9B6 6%, #D3E0CF 50%, #B4C5B1 94%, #DCE8D8);
+  box-shadow: inset 0 0 0 1px rgba(11, 36, 23, 0.16), 0 32px 56px -24px rgba(11, 36, 23, 0.4);
 }
-.radar__layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
-.radar__rings { stroke: rgba(108, 235, 136, 0.22); stroke-width: 1; }
-.radar__ticks { stroke: rgba(108, 235, 136, 0.5); stroke-width: 6; stroke-dasharray: 0.6 9.4; }
-.radar__you { fill: #FFFFFF; stroke: #0A2A1A; stroke-width: 3; }
+.iphone::before { content: ""; position: absolute; inset: 4px; border-radius: 50px; background: #050807; box-shadow: 0 0 0 1px rgba(11, 36, 23, 0.35); }
+.iphone::after {   /* antenna lines across the metal edge */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(#93A590, #93A590) 0 76px / 4px 4px, linear-gradient(#93A590, #93A590) 100% 76px / 4px 4px,
+    linear-gradient(#93A590, #93A590) 0 calc(100% - 76px) / 4px 4px, linear-gradient(#93A590, #93A590) 100% calc(100% - 76px) / 4px 4px;
+  background-repeat: no-repeat;
+}
+.iphone__key { position: absolute; left: -3px; width: 4px; border-radius: 2px 0 0 2px; background: linear-gradient(90deg, #9FB19C, #C6D5C2); }
+.iphone__key--mute { top: 112px; height: 22px; }
+.iphone__key--up   { top: 158px; height: 42px; }
+.iphone__key--down { top: 212px; height: 42px; }
+.iphone__key--side { top: 176px; height: 68px; left: auto; right: -3px; border-radius: 0 2px 2px 0; transform: scaleX(-1); }
+.iphone__screen {
+  position: relative; z-index: 1; overflow: hidden;
+  display: flex; flex-direction: column;
+  height: 100%; border-radius: 42px;
+  background: #071C12; color: #FFFFFF; line-height: 1.26;
+}
+.iphone__screen::after { content: ""; position: absolute; z-index: 3; left: 50%; bottom: 7px; width: 104px; height: 4px; margin-left: -52px; border-radius: 2px; background: #FFFFFF; }   /* home bar */
 
-/* conic trail behind a bright leading edge, which starts at 12 o'clock */
-.radar__sweep {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(transparent 250deg, rgba(31, 202, 82, 0.5) 360deg);
-  animation: sweep 6s linear infinite;
+/* iPhone status bar */
+.ios { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 6px 22px 0 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif; }
+.ios__time { width: 100px; text-align: center; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }   /* centered left of the island */
+.ios__island { position: absolute; left: 50%; top: 10px; width: 88px; height: 26px; margin-left: -44px; border-radius: 13px; background: #000000; }
+.ios__island::after { content: ""; position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2B3F63, #0B1220 60%); }
+.ios__icons { display: flex; align-items: center; gap: 4px; }
+.ios__battery {
+  position: relative; width: 23px; height: 12px; border-radius: 4px; overflow: visible;
+  display: grid; place-items: center;
+  background: linear-gradient(90deg, #FFFFFF calc(var(--charge, 61) * 1%), rgba(255, 255, 255, 0.45) 0);
 }
-.radar__sweep::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 1px); top: 0;
-  width: 2px; height: 50%;
-  background: #6CEB88;
-}
-@keyframes sweep { to { transform: rotate(360deg); } }
+.ios__battery::after { content: ""; position: absolute; right: -3px; top: 4px; width: 2px; height: 4px; border-radius: 0 2px 2px 0; background: rgba(255, 255, 255, 0.5); }
+.ios__battery b { font-size: 9.5px; line-height: 1; font-weight: 700; color: #071C12; }
 
-.bar--hot  { fill: var(--hot); }
-.bar--warm { fill: var(--warm); }
-.bar--cool { fill: var(--cool); }
-.bar__area  { opacity: .26; }
-.bar__crowd { animation: seen 6s linear infinite; animation-delay: var(--d); }
-.bar__ping  { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ping 6s var(--ease-out) infinite; animation-delay: var(--d); }
-@keyframes seen { 0%, 60%, 100% { opacity: .72; } 2% { opacity: 1; } }
-@keyframes ping { 0% { opacity: .45; transform: scale(.8); } 22%, 100% { opacity: 0; transform: scale(1.5); } }
+/* the app */
+.app { --soft: rgba(255, 255, 255, 0.72); --track: rgba(255, 255, 255, 0.16); flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 14px; }
+.app b { font-weight: 600; }
+.app [data-crowd="cool"] { --crowd: var(--cool); }
+.app [data-crowd="warm"] { --crowd: var(--warm); }
+.app [data-crowd="hot"]  { --crowd: var(--hot); }
+.app__head { display: flex; align-items: center; gap: 10px; padding: 6px 16px 0; }
+.app__head img { border-radius: 8px; }
+.app__head div { flex: 1; display: grid; }
+.app__head b { font-size: 16px; line-height: 1.15; }
+.app__head span { font-size: 12px; color: var(--soft); }
+.app__find { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; background: rgba(255, 255, 255, 0.1); }
+.app__filters { display: flex; gap: 6px; padding: 10px 16px; overflow: hidden; font-size: 12px; white-space: nowrap; }
+.app__filters span { padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.app__filters .is-on { background: #FFFFFF; color: var(--text); font-weight: 500; }
 
-/* sits just above the first packed bar */
-.radar__tag {
-  position: absolute;
-  left: 66.6%; top: 21.9%;
-  transform: translate(-50%, -100%);
-  padding: 4px 12px;
-  white-space: nowrap;
-  font-size: 0.8rem;
-  color: var(--muted);
-  background: #FFFFFF;
-  border-radius: 8px;
+.app__list { --top: 148px; --gap: 32px; --row: 58px; position: relative; flex: 1; margin-inline: 16px; }
+.app__top { position: absolute; z-index: 2; inset: 0 0 auto; height: var(--top); border-radius: 18px; overflow: hidden; background: #10291C; }
+.app__top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: 0; transition: opacity .6s ease; }
+.app__top img.is-on { opacity: 1; }
+.app__top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4, 22, 13, 0.94) 18%, rgba(4, 22, 13, 0.1) 78%); }
+.app__label { position: absolute; z-index: 1; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; background: #071C12; }
+.app__info { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; }
+.app__name { font-size: 18px; }
+.app__info p { display: flex; gap: 10px; margin: 2px 0 8px; font-size: 12px; color: var(--soft); }
+.app__state { color: var(--crowd); font-weight: 500; transition: color .4s ease; }
+.app__state::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: currentColor; }
+.app__wait:empty { display: none; }
+.app__meter { display: block; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.app__meter::after {
+  content: ""; display: block; height: 100%; border-radius: inherit; background: var(--crowd);
+  transform: scaleX(var(--level)); transform-origin: left;
+  transition: transform .9s var(--ease-in-out), background-color .4s ease;
 }
-.radar__tag strong { margin-right: 4px; color: var(--text); }
+.app__more { position: absolute; inset: calc(var(--top) - 24px) 0 auto; z-index: 1; height: calc(var(--gap) + 24px); display: flex; align-items: center; justify-content: space-between; padding-top: 30px; font-size: 12px; background: #071C12; }
+.app__more span { color: var(--soft); }
+/* The busiest bar's row waits behind the big card, so a new leader slides up into it. */
+.app__bar {
+  position: absolute; inset: calc(var(--top) + var(--gap) - var(--row)) 0 auto; height: var(--row);
+  display: flex; align-items: center; gap: 10px; list-style: none;
+  background: #071C12;
+  transform: translateY(calc(var(--rank) * var(--row)));
+  transition: transform .9s var(--ease-in-out);
+}
+.app__bar img { width: 40px; height: 40px; border-radius: 11px; object-fit: cover; }
+.app__bar div { display: grid; gap: 1px; min-width: 0; }
+.app__bar div:nth-child(2) { flex: 1; }
+.app__bar b { font-size: 13.5px; white-space: nowrap; }
+.app__bar div > span { font-size: 11.5px; white-space: nowrap; }
+.app__bar div:nth-child(2) > span { color: var(--soft); }
+.app__bar .app__crowd { width: 66px; gap: 6px; }
 
-.radar__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  list-style: none;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.radar__legend li { display: inline-flex; align-items: center; gap: 8px; }
-.key { width: 8px; height: 8px; border-radius: 50%; }
-.key--hot  { background: var(--hot); }
-.key--warm { background: var(--warm); }
-.key--cool { background: var(--cool); }
+.app__tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; z-index: 2; padding: 8px 8px 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); background: #0B2418; font-size: 11px; text-align: center; color: var(--soft); }
+.app__tabs span { display: grid; justify-items: center; gap: 2px; }
+.app__tabs i { font-size: 20px; line-height: 24px; height: 24px; }
+.app__tabs .is-on { color: var(--hot); }
+.app__report i { width: 34px; border-radius: 12px; font-size: 16px; background: var(--green-2); color: #04230F; }
 
 /* ---- strip: launch facts ---- */
 .strip {
@@ -606,7 +644,7 @@ section { padding-inline: var(--gutter); }
 
 @media (max-width: 1040px) {
   .hero { grid-template-columns: 1fr; }
-  .hero__radar { justify-self: center; width: 100%; max-width: 380px; }
+  .hero__night { justify-self: center; width: 100%; }
   .how { grid-template-columns: 1fr; }
   .how__head { position: static; }
   .bento { grid-template-columns: repeat(2, 1fr); }
@@ -658,13 +696,8 @@ section { padding-inline: var(--gutter); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
-  .radar__sweep,
-  .bar__crowd,
-  .bar__ping { animation: none; }
-  .radar__sweep { transform: rotate(75deg); }
-
   .hero__copy > *,
-  .hero__radar {
+  .hero__night {
     animation: none;
     opacity: 1;
     transform: none;

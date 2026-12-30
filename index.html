@@ -22,6 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Digits only: stands in for Apple's font in the phone's status bar on Windows and Android. -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&text=0123456789:&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="globe.css" />
@@ -75,7 +77,7 @@
       </div>
     </section>
 
-    <!-- ============ HERO: asymmetric split, copy left / live radar right ============ -->
+    <!-- ============ HERO: asymmetric split, copy left / the app on a sample night right ============ -->
     <section class="hero-wrap">
       <div class="hero">
         <div class="hero__copy">
@@ -112,61 +114,83 @@
           </div>
         </div>
 
-        <!-- The product idea in one picture: every dot is a person, every cluster a bar.
-             Each bar lights up as the sweep reaches it (--d is its angle in time). -->
-        <div class="hero__radar" aria-hidden="true">
-          <div class="radar">
-            <div class="radar__screen">
-              <img class="radar__layer" src="img/radar-map.svg" alt="" width="400" height="400" />
-              <div class="radar__sweep"></div>
-              <svg class="radar__layer" viewBox="0 0 400 400">
-                <defs>
-                  <g id="crowd-hot"><circle cx="3.0" cy="0.0" r="1.9"/><circle cx="-3.9" cy="3.6" r="1.9"/><circle cx="0.6" cy="-6.8" r="1.9"/><circle cx="4.9" cy="6.4" r="1.9"/><circle cx="-9.0" cy="-1.6" r="1.9"/><circle cx="8.5" cy="-5.4" r="1.9"/><circle cx="-2.8" cy="10.6" r="1.9"/><circle cx="-5.4" cy="-10.5" r="1.9"/><circle cx="11.8" cy="4.3" r="1.9"/><circle cx="-12.3" cy="5.1" r="1.9"/><circle cx="5.9" cy="-12.6" r="1.9"/><circle cx="4.4" cy="13.9" r="1.9"/><circle cx="-13.2" cy="-7.6" r="1.9"/><circle cx="15.4" cy="-3.4" r="1.9"/><circle cx="-9.4" cy="13.4" r="1.9"/><circle cx="-2.2" cy="-16.8" r="1.9"/><circle cx="13.4" cy="11.3" r="1.9"/><circle cx="-18.0" cy="0.7" r="1.9"/><circle cx="13.1" cy="-13.0" r="1.9"/><circle cx="-0.9" cy="19.0" r="1.9"/><circle cx="-12.5" cy="-14.9" r="1.9"/><circle cx="19.8" cy="2.7" r="1.9"/><circle cx="-16.7" cy="11.7" r="1.9"/><circle cx="4.6" cy="-20.3" r="1.9"/><circle cx="10.6" cy="18.5" r="1.9"/><circle cx="-20.7" cy="-6.6" r="1.9"/></g>
-                  <g id="crowd-warm"><circle cx="3.2" cy="0.0" r="1.9"/><circle cx="-4.1" cy="3.7" r="1.9"/><circle cx="0.6" cy="-7.1" r="1.9"/><circle cx="5.1" cy="6.7" r="1.9"/><circle cx="-9.4" cy="-1.7" r="1.9"/><circle cx="8.9" cy="-5.7" r="1.9"/><circle cx="-3.0" cy="11.1" r="1.9"/><circle cx="-5.7" cy="-10.9" r="1.9"/><circle cx="12.3" cy="4.5" r="1.9"/><circle cx="-12.8" cy="5.3" r="1.9"/><circle cx="6.2" cy="-13.2" r="1.9"/><circle cx="4.6" cy="14.6" r="1.9"/></g>
-                  <g id="crowd-cool"><circle cx="3.3" cy="0.0" r="1.9"/><circle cx="-4.2" cy="3.8" r="1.9"/><circle cx="0.6" cy="-7.2" r="1.9"/><circle cx="5.2" cy="6.8" r="1.9"/></g>
-                </defs>
-                <g class="radar__rings" fill="none">
-                  <circle cx="200" cy="200" r="60" /><circle cx="200" cy="200" r="110" /><circle cx="200" cy="200" r="160" />
-                  <circle class="radar__ticks" cx="200" cy="200" r="192" pathLength="360" />
-                </g>
-                <g class="bar bar--hot" transform="translate(266.4 118.8)" style="--d:-5.35s">
-                  <circle class="bar__ping" r="27" /><circle class="bar__area" r="27" />
-                  <use class="bar__crowd" href="#crowd-hot" transform="rotate(0)" />
-                </g>
-                <g class="bar bar--cool" transform="translate(322.3 205.8)" style="--d:-4.45s">
-                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
-                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(40)" />
-                </g>
-                <g class="bar bar--warm" transform="translate(275 258)" style="--d:-3.87s">
-                  <circle class="bar__ping" r="21" /><circle class="bar__area" r="21" />
-                  <use class="bar__crowd" href="#crowd-warm" transform="rotate(20)" />
-                </g>
-                <g class="bar bar--hot" transform="translate(149.7 300.1)" style="--d:-2.56s">
-                  <circle class="bar__ping" r="27" /><circle class="bar__area" r="27" />
-                  <use class="bar__crowd" href="#crowd-hot" transform="rotate(70)" />
-                </g>
-                <g class="bar bar--cool" transform="translate(113.8 215.2)" style="--d:-1.67s">
-                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
-                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(10)" />
-                </g>
-                <g class="bar bar--warm" transform="translate(106.4 121.2)" style="--d:-0.83s">
-                  <circle class="bar__ping" r="21" /><circle class="bar__area" r="21" />
-                  <use class="bar__crowd" href="#crowd-warm" transform="rotate(55)" />
-                </g>
-                <g class="bar bar--cool" transform="translate(145.1 68.9)" style="--d:-0.38s">
-                  <circle class="bar__ping" r="15" /><circle class="bar__area" r="15" />
-                  <use class="bar__crowd" href="#crowd-cool" transform="rotate(90)" />
-                </g>
-                <circle class="radar__you" cx="200" cy="200" r="6" />
-              </svg>
-              <span class="radar__tag"><strong>Packed</strong> 20 min wait</span>
-            </div>
+        <!-- An iPhone 15 running the app on a sample night. script.js plays it from 8 PM to midnight; without it, this 11 PM view stays. -->
+        <div class="hero__night" aria-hidden="true">
+          <div class="night">
+            <div class="iphone">
+              <i class="iphone__key iphone__key--mute"></i><i class="iphone__key iphone__key--up"></i><i class="iphone__key iphone__key--down"></i><i class="iphone__key iphone__key--side"></i>
+              <div class="iphone__screen">
+                <div class="ios">
+                  <span class="ios__time">11:00</span>
+                  <span class="ios__island"></span>
+                  <span class="ios__icons">
+                    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8"/><rect x="13.8" width="3" height="11" rx=".8"/></svg>
+                    <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 3.9a9 9 0 0 1 12.6 0M3.5 6.4a5.7 5.7 0 0 1 8 0"/><circle cx="7.5" cy="9.2" r=".75" fill="currentColor"/></svg>
+                    <span class="ios__battery"><b>61</b></span>
+                  </span>
+                </div>
 
-            <ul class="radar__legend" role="list">
-              <li><i class="key key--hot"></i>Packed</li>
-              <li><i class="key key--warm"></i>Filling up</li>
-              <li><i class="key key--cool"></i>Quiet</li>
-            </ul>
+                <div class="app">
+                  <div class="app__head">
+                    <img src="favicon.svg" alt="" width="28" height="28" />
+                    <div><b>Tonight</b><span>State St, Madison <i class="ph ph-caret-down"></i></span></div>
+                    <i class="ph ph-magnifying-glass app__find"></i>
+                  </div>
+                  <div class="app__filters"><span class="is-on">All</span><span>No line</span><span>No cover</span><span>Live games</span><span>Live music</span></div>
+
+                  <div class="app__list">
+                    <div class="app__top" data-crowd="hot" style="--level:0.9">
+                      <img src="/img/bars/mondays.webp" data-top="mondays" class="is-on" alt="" width="600" height="800" loading="lazy" />
+                      <img src="/img/bars/state-street-brats.webp" data-top="state-street-brats" alt="" width="600" height="800" loading="lazy" />
+                      <img src="/img/bars/nitty-gritty.webp" data-top="nitty-gritty" alt="" width="600" height="800" loading="lazy" />
+                      <span class="app__label">Busiest now</span>
+                      <div class="app__info">
+                        <b class="app__name">Mondays</b>
+                        <p><span class="app__state">Packed</span><span class="app__wait">20 min wait</span><span class="app__reports">18 reports</span></p>
+                        <i class="app__meter"></i>
+                      </div>
+                    </div>
+                    <div class="app__more"><b>More near you</b><span>Busiest first <i class="ph ph-caret-down"></i></span></div>
+                    <ul role="list">
+                    <li class="app__bar" data-bar="mondays" data-crowd="hot" style="--rank:0;--level:0.9">
+                      <img src="/img/bars/mondays-thumb.webp" alt="" width="40" height="40" />
+                      <div><b>Mondays</b><span>State St · Loud</span></div>
+                      <div class="app__crowd"><span class="app__state">Packed</span><i class="app__meter"></i></div>
+                    </li>
+                    <li class="app__bar" data-bar="kollege-klub" data-crowd="hot" style="--rank:1;--level:0.85">
+                      <img src="/img/bars/kollege-klub-thumb.webp" alt="" width="40" height="40" />
+                      <div><b>Kollege Klub</b><span>N Lake St · Live games</span></div>
+                      <div class="app__crowd"><span class="app__state">Packed</span><i class="app__meter"></i></div>
+                    </li>
+                    <li class="app__bar" data-bar="state-street-brats" data-crowd="warm" style="--rank:2;--level:0.75">
+                      <img src="/img/bars/state-street-brats-thumb.webp" alt="" width="40" height="40" />
+                      <div><b>State Street Brats</b><span>State St · Live games</span></div>
+                      <div class="app__crowd"><span class="app__state">Filling up</span><i class="app__meter"></i></div>
+                    </li>
+                    <li class="app__bar" data-bar="nitty-gritty" data-crowd="warm" style="--rank:3;--level:0.6">
+                      <img src="/img/bars/nitty-gritty-thumb.webp" alt="" width="40" height="40" />
+                      <div><b>The Nitty Gritty</b><span>N Frances St · Birthdays</span></div>
+                      <div class="app__crowd"><span class="app__state">Filling up</span><i class="app__meter"></i></div>
+                    </li>
+                    <li class="app__bar" data-bar="jordans" data-crowd="warm" style="--rank:4;--level:0.48">
+                      <img src="/img/bars/jordans-thumb.webp" alt="" width="40" height="40" />
+                      <div><b>Jordan's Big Ten Pub</b><span>Regent St · Live games</span></div>
+                      <div class="app__crowd"><span class="app__state">Filling up</span><i class="app__meter"></i></div>
+                    </li>
+                    </ul>
+                  </div>
+
+                  <div class="app__tabs">
+                    <span class="is-on"><i class="ph ph-map-pin"></i>Nearby</span>
+                    <span><i class="ph ph-map-trifold"></i>Map</span>
+                    <span class="app__report"><i class="ph ph-plus"></i>Report</span>
+                    <span><i class="ph ph-users-three"></i>Crew</span>
+                    <span><i class="ph ph-user"></i>You</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="night__note">A sample night in the app, not live data</p>
           </div>
         </div>
       </div>
